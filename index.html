@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7fb">
+  <title>GrafiClase · Límites — Lección 1</title>
+  <style>
+    :root {
+      --ink:#17263c; --muted:#617188; --line:#dce5ef; --paper:#fff; --page:#f4f7fb;
+      --navy:#183a62; --blue:#3974c6; --teal:#128c91; --mint:#e2f5ef; --mintInk:#17695d;
+      --coral:#eb785f; --gold:#f3bd55; --purple:#a75cab; --softBlue:#eaf2fc;
+      --shadow:0 14px 36px rgba(25,53,87,.075); --radius:20px;
+    }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background:var(--page); color:var(--ink); font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; line-height:1.52; }
+    button,input,select { font:inherit; }
+    button { cursor:pointer; }
+    button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible { outline:3px solid rgba(18,140,145,.36); outline-offset:3px; }
+    .shell { width:min(1140px,calc(100% - 32px)); margin:0 auto; }
+    .topbar { background:rgba(255,255,255,.88); border-bottom:1px solid var(--line); padding:15px 0; }
+    .topbar-inner { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .wordmark { display:flex; align-items:center; gap:10px; color:var(--navy); font-weight:850; letter-spacing:-.04em; font-size:1.16rem; }
+    .mark { display:grid; place-items:center; width:34px; height:34px; color:white; border-radius:12px; background:linear-gradient(145deg,var(--teal),#4eaaa2); font-weight:900; }
+    .course-label { color:var(--muted); font-size:.78rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+    .progress-dock { position:sticky; z-index:50; top:0; background:rgba(255,255,255,.95); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); box-shadow:0 6px 18px rgba(24,58,98,.045); }
+    .progress-inner { display:grid; grid-template-columns:minmax(230px,1fr) minmax(120px,230px) auto; align-items:center; gap:16px; padding:10px 0; }
+    .progress-copy { display:flex; flex-wrap:wrap; gap:5px 14px; align-items:center; color:var(--muted); font-size:.82rem; font-weight:700; }
+    .progress-copy strong { color:var(--navy); }
+    .progress-track,.category-track { height:8px; overflow:hidden; background:#e9eef4; border-radius:999px; }
+    .progress-fill,.category-fill { height:100%; width:0; background:linear-gradient(90deg,var(--teal),#69beb0); border-radius:999px; transition:width .25s ease; }
+    .button { display:inline-flex; align-items:center; justify-content:center; gap:7px; border:0; border-radius:11px; padding:9px 13px; font-size:.82rem; font-weight:800; transition:background .15s ease,transform .15s ease; }
+    .button:hover { transform:translateY(-1px); }
+    .button-primary { color:#fff; background:var(--navy); }
+    .button-primary:hover { background:#24517c; }
+    .button-teal { color:#fff; background:var(--teal); }
+    .button-light { border:1px solid var(--line); color:#52637a; background:#fff; }
+    .button-light:hover { border-color:#a9c6d1; color:var(--navy); }
+    .button-demo { padding:7px 10px; color:#58677a; border:1px dashed #bdc9d7; background:#fafcff; font-size:.76rem; }
+    .hero { padding:34px 0 13px; }
+    .eyebrow { margin:0 0 8px; color:var(--teal); font-size:.75rem; font-weight:850; letter-spacing:.13em; text-transform:uppercase; }
+    h1 { margin:0; color:var(--navy); font-size:clamp(2rem,5vw,3.1rem); line-height:1.08; letter-spacing:-.055em; }
+    .hero-copy { max-width:790px; margin:13px 0 0; color:var(--muted); font-size:1.02rem; }
+    .hero-tags { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+    .tag { display:inline-flex; align-items:center; gap:7px; color:#53647a; background:#fff; border:1px solid var(--line); border-radius:999px; padding:6px 10px; font-size:.76rem; font-weight:750; }
+    .tag-dot { width:7px; height:7px; border-radius:50%; background:var(--teal); }
+    .card { margin:16px 0; padding:clamp(19px,3vw,29px); border:1px solid var(--line); border-radius:var(--radius); background:var(--paper); box-shadow:var(--shadow); }
+    .section-head { display:flex; align-items:flex-start; gap:13px; margin-bottom:17px; }
+    .step-no { flex:0 0 36px; width:36px; height:36px; display:grid; place-items:center; color:var(--blue); background:var(--softBlue); border-radius:12px; font-weight:900; }
+    .section-head h2 { margin:0; color:var(--navy); font-size:1.22rem; line-height:1.25; letter-spacing:-.025em; }
+    .section-head p { margin:4px 0 0; color:var(--muted); font-size:.88rem; }
+    .question-card { color:#fff; background:linear-gradient(125deg,#193c65,#286086); border:0; position:relative; overflow:hidden; }
+    .question-card:after { content:"?"; position:absolute; top:-54px; right:20px; color:rgba(255,255,255,.075); font-size:13rem; line-height:1; font-weight:900; pointer-events:none; }
+    .question-card .section-head h2,.question-card .section-head p { color:#fff; }
+    .question-card .step-no { color:#fff; background:rgba(255,255,255,.16); }
+    .question-text { position:relative; z-index:1; max-width:890px; margin:3px 0 0 49px; font-size:clamp(1.14rem,2.7vw,1.52rem); font-weight:690; line-height:1.48; }
+    .math { font-family:"Cambria Math",Cambria,Georgia,serif; }
+    .frac { display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 3px; line-height:1.12; font-family:"Cambria Math",Cambria,Georgia,serif; }
+    .frac .num { padding:0 4px; }
+    .frac .den { padding:0 4px; border-top:1.5px solid currentColor; }
+    .question-text .frac,.exercise-formula .frac { margin:0 5px; }
+    .formula-pill .frac { line-height:1.05; margin:0 2px; }
+    .select-row { display:grid; grid-template-columns:minmax(180px,330px) 1fr; gap:14px; align-items:end; margin:0 0 18px; }
+    .select-row label { display:block; margin-bottom:6px; color:#52637a; font-size:.8rem; font-weight:800; }
+    .select-row select,.answer-select { width:100%; min-height:43px; border:1px solid #cbd7e5; border-radius:11px; color:var(--ink); background:#fff; padding:9px 11px; }
+    .scenario-description { margin:0; color:var(--muted); font-size:.86rem; }
+    .graph-layout { display:grid; grid-template-columns:minmax(0,1.43fr) minmax(280px,.79fr); gap:18px; align-items:stretch; }
+    .graph-panel { min-width:0; }
+    .plot-title { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:0 0 10px; }
+    .plot-title strong { color:var(--navy); font-size:.98rem; }
+    .formula-pill { flex:0 0 auto; color:#285993; background:var(--softBlue); border-radius:999px; padding:6px 10px; font-size:.84rem; font-weight:800; }
+    .plot-wrap { position:relative; width:100%; height:345px; overflow:hidden; border:1px solid var(--line); border-radius:16px; background:#fbfdff; }
+    #limitChart { display:block; width:100%; height:100%; }
+    #fallbackGraph { display:none; width:100%; height:100%; }
+    .chart-legend { display:flex; flex-wrap:wrap; gap:8px 13px; padding:11px 2px 0; color:var(--muted); font-size:.76rem; }
+    .legend-item { display:inline-flex; align-items:center; gap:6px; }
+    .legend-mark { display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--blue); }
+    .legend-mark.root { background:var(--teal); }
+    .legend-mark.zero { background:var(--gold); }
+    .legend-mark.hole { width:11px; height:11px; background:white; border:2px solid var(--coral); }
+    .legend-mark.right { background:var(--purple); }
+    .legend-mark.dash { width:18px; height:0; border-top:2px dashed var(--coral); border-radius:0; background:transparent; }
+    .control-panel { display:flex; flex-direction:column; gap:15px; padding:17px; border:1px solid var(--line); border-radius:16px; background:#fbfcff; }
+    .control-panel h3 { margin:0; color:var(--navy); font-size:1rem; }
+    .control-label { display:flex; justify-content:space-between; align-items:center; gap:10px; color:#52637a; font-size:.81rem; font-weight:750; }
+    .control-value { color:var(--navy); font-variant-numeric:tabular-nums; }
+    input[type="range"] { width:100%; margin:10px 0 2px; accent-color:var(--teal); }
+    .range-ends { display:flex; justify-content:space-between; color:#8491a2; font-size:.7rem; }
+    .side-buttons { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+    .side-button { padding:9px 7px; border:1px solid var(--line); border-radius:10px; color:#52637a; background:#fff; font-size:.79rem; font-weight:800; }
+    .side-button.active { color:#fff; border-color:var(--teal); background:var(--teal); }
+    .quick-controls { margin-top:10px; }
+    .quick-label { display:block; margin-bottom:6px; color:#718096; font-size:.7rem; font-weight:800; }
+    .quick-buttons { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+    .quick-button { padding:7px 4px; border:1px solid #d8e2ee; border-radius:9px; color:#52637a; background:#fff; font-size:.73rem; font-weight:800; }
+    .quick-button:hover { border-color:#9cc8c8; color:var(--teal); }
+    .quick-button.active { color:#fff; border-color:var(--teal); background:var(--teal); }
+    .mode-note { padding:10px 11px; color:#6d4a18; background:#fff6e4; border:1px solid #f3dfb5; border-radius:11px; font-size:.8rem; }
+    .live-readout { padding:12px; color:var(--mintInk); background:var(--mint); border-radius:12px; font-variant-numeric:tabular-nums; }
+    .readout-label { display:block; font-size:.68rem; letter-spacing:.07em; text-transform:uppercase; font-weight:850; opacity:.8; }
+    .live-readout strong { display:block; margin-top:3px; color:#174f47; font-size:1rem; }
+    .live-readout p { margin:4px 0 0; font-size:.77rem; }
+    .live-readout .status-lines { margin:5px 0 0; padding:0; list-style:none; display:grid; gap:3px; }
+    .live-readout .status-lines li { position:relative; padding-left:13px; font-size:.77rem; }
+    .live-readout .status-lines li:before { content:""; position:absolute; left:0; top:.58em; width:5px; height:5px; border-radius:50%; background:currentColor; opacity:.7; }
+    .live-readout .status-lines li[hidden] { display:none; }
+    .callout { padding:11px 13px; border:1px solid #f3dfb5; border-radius:12px; color:#71521b; background:#fff8e9; font-size:.83rem; }
+    .table-wrap { margin-top:17px; overflow-x:auto; border:1px solid var(--line); border-radius:13px; }
+    table { width:100%; min-width:580px; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+    caption { padding:11px 13px 8px; color:var(--navy); text-align:left; font-weight:850; }
+    th,td { padding:9px 11px; border-top:1px solid #e8edf4; text-align:right; font-size:.78rem; }
+    th { color:#53647a; background:#f5f8fc; font-size:.7rem; line-height:1.3; }
+    th:first-child,td:first-child { text-align:left; }
+    .left-col { color:#285993; }
+    .right-col { color:#965195; }
+    .table-note { margin:8px 2px 0; color:var(--muted); font-size:.75rem; }
+    .idea-grid { display:grid; grid-template-columns:1.1fr .9fr; gap:15px; align-items:start; }
+    .idea-box { padding:17px; border:1px solid #dfeaf5; border-radius:15px; background:#f3f8fd; color:#34465e; }
+    .equation { margin:12px 0; padding:13px; border:1px solid #e0e8f1; border-radius:11px; background:white; text-align:center; color:var(--navy); font:1.25rem "Cambria Math",Cambria,Georgia,serif; }
+    details.deepen { padding:13px 15px; border:1px solid var(--line); border-radius:14px; background:#fff; }
+    details.deepen summary { color:var(--navy); font-weight:850; cursor:pointer; }
+    details.deepen p { margin:10px 0 2px; color:#52637a; font-size:.88rem; }
+    .epsilon-note { color:var(--muted); font-size:.75rem !important; }
+    .filters { display:flex; gap:7px; overflow-x:auto; padding:0 1px 9px; margin:0 0 9px; scrollbar-width:thin; }
+    .filter-button { flex:0 0 auto; padding:8px 11px; border:1px solid var(--line); border-radius:999px; color:#52637a; background:white; font-size:.77rem; font-weight:800; }
+    .filter-button.active { color:white; border-color:var(--navy); background:var(--navy); }
+    .exercise-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+    .exercise-card { min-width:0; padding:16px; border:1px solid var(--line); border-radius:16px; background:#fff; }
+    .exercise-card.is-solved { border-color:#a6d5c6; box-shadow:0 0 0 2px rgba(18,140,145,.06); }
+    .exercise-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+    .exercise-top h3 { margin:2px 0 0; color:var(--navy); font-size:1rem; }
+    .category-pill { display:inline-block; padding:4px 8px; border-radius:999px; color:#38647c; background:#edf5f8; font-size:.65rem; font-weight:850; letter-spacing:.02em; }
+    .exercise-status { color:var(--mintInk); font-size:.72rem; font-weight:850; }
+    .prompt { margin:10px 0; color:#53647a; font-size:.84rem; }
+    .exercise-formula { overflow-x:auto; padding:12px 9px; border-radius:10px; background:#f6f8fc; color:var(--navy); text-align:center; font:1.04rem "Cambria Math",Cambria,Georgia,serif; }
+    .mini-graph { display:block; width:100%; max-height:190px; margin:10px 0 4px; border:1px solid #e0e7f0; border-radius:11px; background:#fbfdff; }
+    .answer-row { display:flex; gap:7px; margin:12px 0 6px; }
+    .answer-input { flex:1; min-width:0; width:100%; border:1px solid #cbd7e5; border-radius:10px; padding:9px 10px; color:var(--ink); background:white; }
+    .answer-select { flex:1; min-width:0; min-height:40px; padding:8px 9px; font-size:.82rem; }
+    .check-button,.hint-button,.solution-button { border:0; border-radius:10px; padding:9px 11px; font-size:.78rem; font-weight:850; }
+    .check-button { color:white; background:var(--navy); }
+    .hint-button { width:100%; text-align:left; color:#285993; background:var(--softBlue); }
+    .hint-button:hover { background:#dce9fa; }
+    .hint-button:disabled { color:#718096; background:#f1f4f7; cursor:default; }
+    .feedback { min-height:20px; margin:2px 0 6px; color:var(--muted); font-size:.78rem; }
+    .feedback.ok { color:#157456; font-weight:800; }
+    .feedback.no { color:#a64a3d; font-weight:750; }
+    .hint-list { margin-top:7px; }
+    .hint-text { margin:7px 0; padding:9px 10px; border-left:3px solid var(--blue); border-radius:8px; color:#3f5774; background:#f5f9ff; font-size:.8rem; }
+    .solution-button { width:100%; margin-top:7px; color:#6c4b12; background:#fff4d9; }
+    .solution-text { display:none; margin-top:9px; padding:10px 11px; border:1px solid #f5e6bf; border-radius:10px; color:#5c4b2e; background:#fffbf1; font-size:.81rem; }
+    .solution-text.visible { display:block; }
+    .summary-card { background:linear-gradient(120deg,#e9f7f2,#edf6fb); border-color:#d2e9e2; }
+    .summary-text { margin:0; color:#27584e; font-size:1rem; font-weight:680; }
+    .card,section[id],.exercise-card { scroll-margin-top:84px; }
+    .results-section { scroll-margin-top:100px; }
+    .results-hero { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:17px; }
+    .result-metric { padding:14px; border:1px solid #e1e8f0; border-radius:13px; background:#fbfcfe; }
+    .result-metric span { display:block; color:var(--muted); font-size:.72rem; font-weight:800; }
+    .result-metric strong { display:block; margin-top:3px; color:var(--navy); font-size:1.28rem; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+    .stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; margin:0 0 19px; }
+    .stat-card { padding:11px; border-radius:12px; background:#f5f8fc; }
+    .stat-card span { display:block; color:var(--muted); font-size:.69rem; font-weight:750; }
+    .stat-card strong { display:block; margin-top:2px; color:var(--ink); font-size:1rem; font-variant-numeric:tabular-nums; }
+    .category-results { display:grid; gap:11px; }
+    .category-line { display:grid; grid-template-columns:minmax(120px,180px) minmax(90px,1fr) 48px; gap:10px; align-items:center; color:#52637a; font-size:.78rem; font-weight:750; }
+    .category-track { height:9px; }
+    .category-count { text-align:right; color:var(--navy); font-variant-numeric:tabular-nums; }
+    .results-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:18px; align-items:center; }
+    .demo-note,.storage-note { margin:9px 0 0; color:var(--muted); font-size:.76rem; }
+    .footer { padding:6px 0 32px; color:#7b8999; text-align:center; font-size:.77rem; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    @media (max-width:850px) {
+      .graph-layout { grid-template-columns:1fr; }
+      .control-panel { display:grid; grid-template-columns:1fr 1fr; }
+      .control-panel h3,.live-readout,.mode-note { grid-column:1/-1; }
+      .exercise-grid { grid-template-columns:1fr; }
+      .progress-inner { grid-template-columns:1fr auto; }
+      .progress-track { grid-column:1; }
+      .progress-jump { grid-column:2; grid-row:1/3; }
+    }
+    @media (max-width:560px) {
+      .shell { width:calc(100% - 20px); }
+      .topbar { padding:12px 0; }
+      .course-label { font-size:.67rem; }
+      .mark { width:31px; height:31px; }
+      .progress-inner { grid-template-columns:1fr; gap:6px; padding:8px 0; }
+      .progress-copy { font-size:.74rem; }
+      .progress-jump { grid-column:1; grid-row:auto; justify-self:start; padding:6px 10px; }
+      .card,section[id],.exercise-card { scroll-margin-top:116px; }
+      .results-section { scroll-margin-top:124px; }
+      .hero { padding:27px 0 10px; }
+      .card { margin:12px 0; padding:17px 14px; border-radius:17px; }
+      .question-text { margin-left:0; font-size:1.12rem; }
+      .select-row { grid-template-columns:1fr; gap:8px; }
+      .plot-wrap { height:290px; }
+      .plot-title { align-items:flex-start; flex-direction:column; }
+      .formula-pill { white-space:normal; }
+      .control-panel { display:flex; }
+      .quick-buttons { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .idea-grid { grid-template-columns:1fr; }
+      .exercise-grid { grid-template-columns:1fr; }
+      .answer-row { flex-direction:column; }
+      .check-button { width:100%; }
+      .results-hero { grid-template-columns:1fr 1fr; }
+      .stats-grid { grid-template-columns:1fr 1fr; }
+      .category-line { grid-template-columns:115px minmax(45px,1fr) 42px; gap:7px; font-size:.72rem; }
+    }
+    @media (prefers-reduced-motion:reduce) { html{scroll-behavior:auto} *,*::before,*::after{transition:none!important} }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="wordmark"><span class="mark" aria-hidden="true">G</span><span>GrafiClase</span></div>
+      <div class="course-label">Cálculo I · Unidad 3</div>
+    </div>
+  </header>
+
+  <div class="progress-dock" aria-label="Progreso de la práctica">
+    <div class="shell progress-inner">
+      <div class="progress-copy"><strong id="progressSolved">Ejercicios resueltos: 0/8</strong><span id="progressAccuracy">Precisión: --%</span></div>
+      <div class="progress-track" role="progressbar" aria-label="Ejercicios resueltos" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><div class="progress-fill" id="progressFill"></div></div>
+      <button class="button button-primary progress-jump" id="resultsJump" type="button">Ver mis resultados</button>
+    </div>
+  </div>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="pageTitle">
+      <p class="eyebrow">Lección 1 · Concepto intuitivo</p>
+      <h1 id="pageTitle">¿A qué valor se acerca?</h1>
+      <p class="hero-copy">Explora cómo cambia una función al acercarte a un punto. Compara los dos lados, revisa una tabla y practica con límites de distintos tipos.</p>
+      <div class="hero-tags"><span class="tag"><i class="tag-dot" aria-hidden="true"></i>Límites</span><span class="tag">8 ejercicios · 5 categorías</span><span class="tag">Avanza a tu ritmo</span></div>
+    </section>
+
+    <section class="card question-card" aria-labelledby="step1Title">
+      <div class="section-head"><span class="step-no">1</span><div><h2 id="step1Title">Una pregunta para empezar</h2><p>Piensa antes de mirar la explicación.</p></div></div>
+      <p class="question-text">¿A qué valor se aproxima <span class="math">f(x) = <span class="frac"><span class="num">x² − 1</span><span class="den">x − 1</span></span></span> cuando <span class="math">x</span> se acerca a 1, aunque <span class="math">f(1)</span> no esté definido?</p>
+    </section>
+
+    <section class="card" aria-labelledby="step2Title">
+      <div class="section-head"><span class="step-no">2</span><div><h2 id="step2Title">Explorador visual</h2><p>Cambia de escenario y observa qué hacen los valores al aproximarse.</p></div></div>
+      <div class="select-row">
+        <div><label for="scenarioSelect">Escenario del gráfico</label><select id="scenarioSelect"><option value="hole">Hueco removible · x → 1</option><option value="jump">Salto · x → 1</option><option value="infinity">Asíntota horizontal · x → +∞</option></select></div>
+        <p class="scenario-description" id="scenarioDescription">La recta se acerca a 2 por ambos lados, pero el valor en x = 1 está excluido.</p>
+      </div>
+      <div class="graph-layout">
+        <div class="graph-panel">
+          <div class="plot-title"><strong id="plotHeading">Hueco removible en x = 1</strong><span class="formula-pill math" id="plotFormula">f(x) = x + 1, x ≠ 1</span></div>
+          <div class="plot-wrap" id="plotWrap" role="img" aria-label="Gráfico de una recta con hueco abierto en uno, dos."><canvas id="limitChart" aria-hidden="true"></canvas><svg id="fallbackGraph" aria-hidden="true" viewBox="0 0 700 380" preserveAspectRatio="xMidYMid meet"></svg></div>
+          <div class="chart-legend" id="chartLegend" aria-label="Leyenda del gráfico"></div>
+        </div>
+        <aside class="control-panel" aria-label="Controles del explorador">
+          <h3>Explora los valores</h3>
+          <div>
+            <div class="control-label"><label for="exploreSlider" id="sliderLabel">Distancia δ respecto a 1</label><output class="control-value" id="sliderValue">0.100</output></div>
+            <input id="exploreSlider" type="range" min="0.001" max="0.5" step="0.001" value="0.1" aria-describedby="sliderHelp">
+            <div class="range-ends"><span id="rangeMin">0.001 · más cerca</span><span id="rangeMax">0.5 · más lejos</span></div>
+            <p class="sr-only" id="sliderHelp">Mueve el control para cambiar el punto que exploras.</p>
+          </div>
+          <div id="directionControls">
+            <div class="control-label"><span>Elige desde qué lado</span></div>
+            <div class="side-buttons" role="group" aria-label="Lado de aproximación"><button class="side-button active" id="leftButton" type="button" aria-pressed="true">← Izquierda</button><button class="side-button" id="rightButton" type="button" aria-pressed="false">Derecha →</button></div>
+          </div>
+          <div class="quick-controls"><span class="quick-label" id="quickLabel">Prueba un valor de x:</span><div class="quick-buttons" id="quickButtons" role="group" aria-label="Valores rápidos"></div></div>
+          <div class="mode-note" id="infinityNote" hidden>La exploración se hace hacia la derecha: x aumenta sin límite. En este escenario no hay selector de lado.</div>
+          <div class="live-readout" aria-live="polite"><span class="readout-label">Muestra seleccionada</span><strong id="livePoint">x = 0.9 · f(x) = 1.9</strong><ul class="status-lines"><li id="liveSide">Por la izquierda: x = 1 − δ.</li><li id="liveUndefined">f(1) no está definido.</li><li id="liveLimit">Por la izquierda, el límite se aproxima a 2.</li></ul></div>
+          <div class="callout" id="exploreObservation"><strong>Observa:</strong> el hueco no pertenece a la función, aunque la curva se acerca a él.</div>
+        </aside>
+      </div>
+      <div class="table-wrap"><table><caption id="explorerCaption">Tabla dinámica de aproximación · cambia δ</caption><thead id="explorerHead"></thead><tbody id="explorerRows"></tbody></table></div>
+      <p class="table-note" id="explorerNote">En el escenario del hueco, f(x) = x + 1 cuando x ≠ 1.</p>
+    </section>
+
+    <section class="card" aria-labelledby="step3Title">
+      <div class="section-head"><span class="step-no">3</span><div><h2 id="step3Title">La idea, en pocas líneas</h2><p>Primero la intuición; la definición formal queda disponible si quieres profundizar.</p></div></div>
+      <div class="idea-grid"><div class="idea-box"><p>Un <strong>límite</strong> describe el valor al que se acerca <span class="math">f(x)</span> cuando <span class="math">x</span> se aproxima a un número. No es necesario que la función esté definida en ese número.</p><div class="equation">lim<sub>x→1</sub> f(x) = 2, &nbsp; aunque f(1) no exista</div><p>En el primer escenario, tanto por la izquierda como por la derecha, los valores se acercan a 2.</p></div>
+        <details class="deepen"><summary>Para profundizar: definición ε–δ</summary><p>Decimos que <span class="math">lim<sub>x→1</sub> f(x)=2</span> si para todo <span class="math">ε &gt; 0</span> existe un <span class="math">δ &gt; 0</span> tal que, cuando <span class="math">0 &lt; |x−1| &lt; δ</span>, se cumple <span class="math">|f(x)−2| &lt; ε</span>.</p><p>Para <span class="math">x ≠ 1</span>, <span class="math">|f(x)−2|=|x−1|</span>; por eso se puede elegir <span class="math">δ=ε</span>.</p><p class="epsilon-note">La condición 0 &lt; |x−1| excluye x=1; no requiere que f(1) esté definido.</p></details></div>
+    </section>
+
+    <section class="card" aria-labelledby="step4Title">
+      <div class="section-head"><span class="step-no">4</span><div><h2 id="step4Title">Practica con problemas variados</h2><p>Elige una categoría. Las pistas aparecen de forma acumulativa y puedes comprobar tu respuesta.</p></div></div>
+      <div class="filters" id="filterTabs" role="tablist" aria-label="Filtrar ejercicios"></div>
+      <div class="exercise-grid" id="exerciseGrid"></div>
+    </section>
+
+    <section class="card summary-card" aria-labelledby="step5Title">
+      <div class="section-head"><span class="step-no">5</span><div><h2 id="step5Title">Qué debes recordar</h2><p>Una idea para llevarte de la lección.</p></div></div>
+      <p class="summary-text">Un límite describe hacia dónde se acercan los valores de una función. Por eso, puede existir aunque la función tenga un hueco; y si los límites laterales son distintos, el límite bilateral no existe.</p>
+    </section>
+
+    <section class="card results-section" id="resultsSection" aria-labelledby="resultsTitle">
+      <div class="section-head"><span class="step-no">✓</span><div><h2 id="resultsTitle">Tus resultados</h2><p id="resultsModeNote">Tu progreso se guarda automáticamente en este navegador.</p></div></div>
+      <div class="results-hero">
+        <div class="result-metric"><span>Puntaje total</span><strong id="scoreValue">0/8</strong></div>
+        <div class="result-metric"><span>Porcentaje de aciertos</span><strong id="accuracyValue">--%</strong></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><span>Intentos realizados</span><strong id="attemptsValue">0</strong></div>
+        <div class="stat-card"><span>Pistas utilizadas</span><strong id="hintsValue">0</strong></div>
+        <div class="stat-card"><span>Soluciones reveladas</span><strong id="solutionsValue">0</strong></div>
+        <div class="stat-card"><span>Tiempo transcurrido</span><strong id="timeValue">00:00</strong></div>
+      </div>
+      <h3 style="margin:0 0 12px;color:var(--navy);font-size:.98rem">Avance por tipo de problema</h3>
+      <div class="category-results" id="categoryResults"></div>
+      <div class="results-actions"><button class="button button-demo" id="demoButton" type="button">Modo Demo (cargar resultados de ejemplo)</button><button class="button button-light" id="resetButton" type="button">Reiniciar práctica</button></div>
+      <p class="demo-note" id="demoNote" hidden>Se muestran resultados de ejemplo; usa «Reiniciar práctica» para volver a una sesión vacía.</p>
+      <p class="storage-note" id="storageNote">El progreso queda guardado localmente en este navegador.</p>
+    </section>
+  </main>
+  <footer class="shell footer">GrafiClase · Lección de límites · Sin servidor</footer>
+
+  <script>
+    (() => {
+      'use strict';
+      const TOTAL = 8;
+      const STORAGE_KEY = 'graficlase_leccion1_limites_v2_progress';
+      const CATEGORIES = [
+        {id:'factorizacion',label:'Factorización'},
+        {id:'racionalizacion',label:'Racionalización'},
+        {id:'laterales',label:'Límites laterales'},
+        {id:'infinito',label:'Al infinito'},
+        {id:'grafica',label:'Lectura gráfica'}
+      ];
+      const categoryLabel = Object.fromEntries(CATEGORIES.map(c=>[c.id,c.label]));
+      const EXERCISES = [
+        /* [Verificada en PDF] D22, página 3; la redacción visible es propia. */
+        {id:'fact_t',category:'factorizacion',title:'Diferencia de cuadrados',prompt:'Calcula el límite de T(x) cuando x se aproxima a 5.',formula:'T(x) = <span class="frac"><span class="num">x² − 25</span><span class="den">x − 5</span></span><span class="math">&nbsp;&nbsp;lim<sub>x→5</sub> T(x)</span>',type:'number',answer:10,tolerance:.01,placeholder:'Tu respuesta (ej. 10)',hints:['La sustitución directa produce 0/0. ¿Cómo puedes factorizar una diferencia de cuadrados?','Reescribe x² − 25 como (x − 5)(x + 5).','Para x ≠ 5, cancela el factor común y evalúa x + 5 cuando x se acerca a 5.'],solution:'x²−25=(x−5)(x+5). Para x≠5, T(x)=x+5; por tanto, el límite es 5+5=<strong>10</strong>.'},
+        /* [Verificada en PDF] D22, página 4; la redacción visible es propia. */
+        {id:'fact_c',category:'factorizacion',title:'Factoriza el trinomio',prompt:'Calcula el límite de C(n) cuando n se aproxima a 2.',formula:'C(n) = <span class="frac"><span class="num">n² + 3n − 10</span><span class="den">n − 2</span></span><span class="math">&nbsp;&nbsp;lim<sub>n→2</sub> C(n)</span>',type:'number',answer:7,tolerance:.01,placeholder:'Tu respuesta (ej. 7)',hints:['Al sustituir n = 2 aparece 0/0. Busca una factorización del numerador.','Encuentra dos números cuyo producto sea −10 y cuya suma sea 3.','El numerador queda (n + 5)(n − 2). Cancela el factor común para n≠2 y evalúa n + 5.'],solution:'n²+3n−10=(n+5)(n−2). Para n≠2, C(n)=n+5; por tanto, el límite es 2+5=<strong>7</strong>.'},
+        /* [Propuesta propia] */
+        {id:'fact_g',category:'factorizacion',title:'Factoriza y simplifica',prompt:'Encuentra el valor al que se acerca g(t) cuando t se aproxima a 2.',formula:'g(t) = <span class="frac"><span class="num">t² + t − 6</span><span class="den">t − 2</span></span><span class="math">&nbsp;&nbsp;lim<sub>t→2</sub> g(t)</span>',type:'number',answer:5,tolerance:.01,placeholder:'Tu respuesta (ej. 5)',hints:['La sustitución directa da 0/0. Factoriza el trinomio.','Busca dos números con producto −6 y suma 1.','El numerador queda (t + 3)(t − 2). Cancela el factor común para t≠2 y evalúa t + 3.'],solution:'t²+t−6=(t+3)(t−2). Para t≠2, g(t)=t+3; por tanto, el límite es 2+3=<strong>5</strong>.'},
+        /* [Propuesta propia] Nuevo enunciado de racionalización. */
+        {id:'rat_sqrt',category:'racionalizacion',title:'Racionaliza una raíz',prompt:'Calcula el límite. Recuerda que el numerador se puede transformar usando su conjugado.',formula:'<span class="math">lim<sub>x→0</sub></span> <span class="frac"><span class="num">√(x + 4) − 2</span><span class="den">x</span></span>',type:'number',answer:.25,tolerance:.005,placeholder:'Tu respuesta (ej. 0.25 o 1/4)',hints:['La sustitución directa da 0/0. Multiplica por el conjugado del numerador.','Usa (√(x+4)−2)(√(x+4)+2)=(x+4)−4.','Se cancela x para x≠0 y queda 1/(√(x+4)+2). Evalúa cuando x→0.'],solution:'Multiplica por el conjugado: (√(x+4)−2)/x · (√(x+4)+2)/(√(x+4)+2) = x/[x(√(x+4)+2)] = 1/(√(x+4)+2). El límite es <strong>1/4</strong>.'},
+        /* [Propuesta propia] Función por tramos para verificar límites laterales. */
+        {id:'lat_jump',category:'laterales',title:'Compara los dos lados',prompt:'Para x<1, h(x)=x+2; para x≥1, h(x)=2x+3. ¿Existe lim x→1 h(x)?',formula:'Por la izquierda: x + 2 &nbsp; · &nbsp; Por la derecha: 2x + 3',type:'choice',answer:'no-existe',choices:[['','Elige una respuesta'],['no-existe','No existe'],['3','Existe y vale 3'],['4','Existe y vale 4'],['5','Existe y vale 5']],hints:['Calcula por separado el valor al que se acerca cada rama.','Cuando x→1⁻ usa x+2; cuando x→1⁺ usa 2x+3.','Los límites laterales son 3 y 5. Como no coinciden, el límite bilateral no existe.'],solution:'Por la izquierda: 1+2=3. Por la derecha: 2(1)+3=5. Como 3≠5, <strong>lim x→1 h(x) no existe</strong>. h(1)=5 no cambia el límite izquierdo.'},
+        /* [Propuesta propia] */
+        {id:'inf_rational',category:'infinito',title:'Compara los términos dominantes',prompt:'Calcula el límite cuando x crece sin límite e identifica la asíntota horizontal.',formula:'<span class="math">lim<sub>x→+∞</sub></span> <span class="frac"><span class="num">3x² + 1</span><span class="den">x² − 2</span></span>',type:'number',answer:3,tolerance:.01,placeholder:'Tu respuesta (ej. 3)',hints:['Compara los términos de mayor grado del numerador y el denominador.','Divide arriba y abajo por x²: (3 + 1/x²)/(1 − 2/x²).','Cuando x→+∞, 1/x² y 2/x² tienden a 0. ¿Qué cociente queda?'],solution:'Divide numerador y denominador por x²: (3+1/x²)/(1−2/x²). Cuando x→+∞, los términos 1/x² y 2/x² tienden a 0, así que el límite es <strong>3</strong> y la asíntota horizontal es <strong>y=3</strong>.'},
+        /* [Propuesta propia] Lectura del hueco con SVG. */
+        {id:'graph_hole',category:'grafica',title:'Lee el hueco en el gráfico',prompt:'La curva se acerca al círculo abierto cuando x se aproxima a 2. ¿Cuál es el límite?',formula:'p(x) = x + 1 si x ≠ 2; p(2) = 1',type:'number',answer:3,tolerance:.01,placeholder:'Tu respuesta (ej. 3)',visual:`<svg class="mini-graph" viewBox="0 0 320 170" role="img" aria-label="Recta creciente con hueco abierto en dos, tres y punto lleno en dos, uno."><rect width="320" height="170" fill="#fbfdff"/><g stroke="#e8eef5" stroke-width="1"><path d="M30 25V140M85 25V140M140 25V140M195 25V140M250 25V140M30 35H280M30 80H280M30 125H280"/></g><path d="M30 125H280M30 25V140" stroke="#8b99aa" stroke-width="1.5"/><path d="M30 105L250 25M250 25L280 14" fill="none" stroke="#3974c6" stroke-width="3"/><circle cx="140" cy="65" r="6" fill="#fff" stroke="#eb785f" stroke-width="3"/><circle cx="140" cy="105" r="6" fill="#128c91" stroke="#fff" stroke-width="2"/><g fill="#53647a" font-size="11" font-family="system-ui,sans-serif"><text x="135" y="157">x=2</text><text x="148" y="58">(2, 3) abierto</text><text x="150" y="109">p(2)=1</text><text x="285" y="129">x</text><text x="35" y="20">p(x)</text></g></svg>`,hints:['Sigue la recta a ambos lados de x=2. ¿A qué altura se acerca?','El círculo abierto está en (2,3); el punto lleno p(2)=1 solo indica el valor de la función.','El límite sigue la curva a ambos lados: se acerca a 3, aunque p(2)=1.'],solution:'La gráfica se acerca a y=3 por la izquierda y por la derecha. El punto lleno indica que p(2)=1, pero el límite depende de los valores cercanos. Así, <strong>lim x→2 p(x)=3</strong>.'},
+        /* [Propuesta propia] Lectura de salto con SVG. */
+        {id:'graph_jump',category:'grafica',title:'Lee un salto en el gráfico',prompt:'Observa las dos ramas cerca de x=0. ¿Existe el límite bilateral?',formula:'q(x) = −1 si x < 0; q(x) = 2 si x ≥ 0',type:'choice',answer:'no-existe',choices:[['','Elige una respuesta'],['no-existe','No existe'],['-1','Existe y vale −1'],['0.5','Existe y vale 0.5'],['2','Existe y vale 2']],visual:`<svg class="mini-graph" viewBox="0 0 320 170" role="img" aria-label="Función por tramos con rama izquierda en menos uno, círculo abierto en cero, menos uno, y rama derecha en dos con punto lleno en cero, dos."><rect width="320" height="170" fill="#fbfdff"/><g stroke="#e8eef5" stroke-width="1"><path d="M40 25V140M95 25V140M150 25V140M205 25V140M260 25V140M30 35H285M30 80H285M30 125H285"/></g><path d="M30 125H285M150 24V140" stroke="#8b99aa" stroke-width="1.5"/><path d="M40 105H150M150 60H270" fill="none" stroke="#3974c6" stroke-width="4"/><circle cx="150" cy="105" r="6" fill="#fff" stroke="#eb785f" stroke-width="3"/><circle cx="150" cy="60" r="6" fill="#128c91" stroke="#fff" stroke-width="2"/><g fill="#53647a" font-size="11" font-family="system-ui,sans-serif"><text x="142" y="157">x=0</text><text x="42" y="99">−1</text><text x="160" y="57">q(0)=2</text><text x="288" y="129">x</text><text x="35" y="20">q(x)</text></g></svg>`,hints:['Compara por separado la altura a la que llega cada rama cerca de x=0.','La rama izquierda se acerca a −1; la rama derecha se acerca a 2.','Como −1 y 2 son distintos, el límite bilateral no existe.'],solution:'Por la izquierda, q(x)→−1. Por la derecha, q(x)→2. Como los límites laterales son distintos, <strong>lim x→0 q(x) no existe</strong>.'}
+      ];
+
+      const categoryTotals = Object.fromEntries(CATEGORIES.map(c=>[c.id,EXERCISES.filter(e=>e.category===c.id).length]));
+      const SCENARIOS = {
+        hole:{title:'Hueco removible en x = 1',formula:'f(x) = <span class="frac"><span class="num">x² − 1</span><span class="den">x − 1</span></span> = x + 1, x ≠ 1',description:'La recta se acerca a 2 por ambos lados, pero el valor en x = 1 está excluido.',xMin:-2,xMax:4,yMin:-1,yMax:5,xStep:1,yStep:1,mode:'near',slider:{label:'Distancia δ respecto a 1',min:.001,max:.5,step:.001,value:.1,left:'0.001 · más cerca',right:'0.5 · más lejos'},quick:[.9,.99,1.01,1.1]},
+        jump:{title:'Salto en x = 1',formula:'h(x) = x + 2 (x &lt; 1) · 2x + 3 (x ≥ 1)',description:'La rama izquierda se acerca a 3 y la derecha a 5. Como los límites laterales son distintos, el límite bilateral no existe.',xMin:-2,xMax:4,yMin:-1,yMax:12,xStep:1,yStep:2,mode:'near',slider:{label:'Distancia δ respecto a 1',min:.001,max:.5,step:.001,value:.1,left:'0.001 · más cerca',right:'0.5 · más lejos'},quick:[.9,.99,1.01,1.1]},
+        infinity:{title:'Asíntota horizontal cuando x → +∞',formula:'r(x) = <span class="frac"><span class="num">3x² + 1</span><span class="den">x² − 2</span></span>',description:'Al crecer x, los términos de menor grado pierden peso y la función se acerca a la asíntota horizontal y = 3.',xMin:4,xMax:40,yMin:2.5,yMax:4,xStep:6,yStep:.25,mode:'infinity',slider:{label:'Valor de x al crecer hacia +∞',min:4,max:40,step:1,value:10,left:'4',right:'40'},quick:[5,10,20,40]}
+      };
+
+      function makeDefaultState(){return {totalAttempts:0,correctAttempts:0,solvedIds:[],hintsUsed:0,solutionReveals:0,elapsedMs:0,demo:false,perExercise:{}};}
+      function validState(v){return v&&typeof v==='object'&&Array.isArray(v.solvedIds)&&typeof v.totalAttempts==='number'&&typeof v.correctAttempts==='number';}
+      let storageWorks=true;
+      function loadState(){try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return makeDefaultState();const parsed=JSON.parse(raw);return validState(parsed)?{...makeDefaultState(),...parsed,perExercise:parsed.perExercise||{}}:makeDefaultState();}catch(e){storageWorks=false;return makeDefaultState();}}
+      let state=loadState();
+      let sessionStart=Date.now();
+      function elapsedNow(){return (state.elapsedMs||0)+(Date.now()-sessionStart);}
+      function saveState(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({...state,elapsedMs:elapsedNow()}));storageWorks=true;}catch(e){storageWorks=false;}updateStorageNote();}
+      function ensureExerciseStat(id){if(!state.perExercise[id])state.perExercise[id]={attempts:0,solved:false,hintsSeen:0,solutionViews:0};return state.perExercise[id];}
+      function updateStorageNote(){const el=document.getElementById('storageNote');if(!el)return;el.textContent=storageWorks?'El progreso queda guardado localmente en este navegador.':'Este navegador no permitió guardar el progreso en esta vista; puedes seguir practicando durante la sesión.';}
+      function fmt(n,d=4){const s=Number(n).toFixed(d);return s.replace(/(\.\d*?[1-9])0+$/,'$1').replace(/\.0+$/,'');}
+      function parseNumericAnswer(raw){const s=String(raw||'').trim().replace(',','.');const fraction=s.match(/^([+-]?\d+(?:\.\d+)?)\s*\/\s*([+-]?\d+(?:\.\d+)?)$/);if(fraction){const den=Number(fraction[2]);return den===0?NaN:Number(fraction[1])/den;}return s===''?NaN:Number(s);}
+      function formatClock(ms){const sec=Math.max(0,Math.floor(ms/1000));const h=Math.floor(sec/3600);const m=Math.floor((sec%3600)/60);const s=sec%60;return h>0?`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;}
+
+      const progressSolved=document.getElementById('progressSolved');
+      const progressAccuracy=document.getElementById('progressAccuracy');
+      const progressFill=document.getElementById('progressFill');
+      const progressTrack=document.querySelector('.progress-track');
+      const scoreValue=document.getElementById('scoreValue');
+      const accuracyValue=document.getElementById('accuracyValue');
+      const attemptsValue=document.getElementById('attemptsValue');
+      const hintsValue=document.getElementById('hintsValue');
+      const solutionsValue=document.getElementById('solutionsValue');
+      const timeValue=document.getElementById('timeValue');
+      const categoryResults=document.getElementById('categoryResults');
+      const demoNote=document.getElementById('demoNote');
+      const resultsModeNote=document.getElementById('resultsModeNote');
+      function renderResults(){
+        const solved=new Set(state.solvedIds.filter(id=>EXERCISES.some(e=>e.id===id))).size;
+        const accuracy=state.totalAttempts?Math.round(100*state.correctAttempts/state.totalAttempts):null;
+        progressSolved.textContent=`Ejercicios resueltos: ${solved}/${TOTAL}`;
+        progressAccuracy.textContent=`Precisión: ${accuracy===null?'--':accuracy+'%'}`;
+        progressFill.style.width=`${100*solved/TOTAL}%`;
+        progressTrack.setAttribute('aria-valuenow',String(solved));
+        scoreValue.textContent=`${solved}/${TOTAL}`;
+        accuracyValue.textContent=accuracy===null?'--%':`${accuracy}%`;
+        attemptsValue.textContent=String(state.totalAttempts);
+        hintsValue.textContent=String(state.hintsUsed);
+        solutionsValue.textContent=String(state.solutionReveals);
+        timeValue.textContent=formatClock(elapsedNow());
+        categoryResults.innerHTML=CATEGORIES.map(cat=>{
+          const ids=EXERCISES.filter(e=>e.category===cat.id).map(e=>e.id);
+          const count=ids.filter(id=>state.solvedIds.includes(id)).length;
+          const total=ids.length;const percent=total?Math.round(100*count/total):0;
+          return `<div class="category-line"><span>${cat.label}</span><div class="category-track" role="progressbar" aria-label="${cat.label}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${count}"><div class="category-fill" style="width:${percent}%"></div></div><span class="category-count">${count}/${total}</span></div>`;
+        }).join('');
+        demoNote.hidden=!state.demo;
+        resultsModeNote.textContent=state.demo?'Vista con datos de demostración.':'Tu progreso se guarda automáticamente en este navegador.';
+        updateStorageNote();
+      }
+
+      let activeFilter='all';
+      const filterTabs=document.getElementById('filterTabs');
+      const exerciseGrid=document.getElementById('exerciseGrid');
+      function buildFilters(){
+        const items=[{id:'all',label:'Todos'},...CATEGORIES];
+        filterTabs.innerHTML=items.map((f,i)=>`<button class="filter-button${i===0?' active':''}" type="button" role="tab" aria-selected="${i===0?'true':'false'}" data-filter="${f.id}">${f.label}</button>`).join('');
+      }
+      function answerControl(ex){
+        if(ex.type==='choice')return `<label class="sr-only" for="answer-${ex.id}">Tu respuesta para ${ex.title}</label><select class="answer-select" id="answer-${ex.id}" aria-label="Tu respuesta para ${ex.title}">${ex.choices.map(([value,label])=>`<option value="${value}">${label}</option>`).join('')}</select>`;
+        return `<label class="sr-only" for="answer-${ex.id}">Tu respuesta para ${ex.title}</label><input class="answer-input" id="answer-${ex.id}" type="text" inputmode="decimal" autocomplete="off" placeholder="${ex.placeholder||'Tu respuesta'}">`;
+      }
+      function appendHint(list,text,index){const p=document.createElement('p');p.className='hint-text';p.textContent=`Pista ${index+1}: ${text}`;list.appendChild(p);}
+      function buildExerciseCards(){
+        exerciseGrid.innerHTML=EXERCISES.map(ex=>`<article class="exercise-card" data-exercise="${ex.id}" data-category="${ex.category}">
+          <div class="exercise-top"><div><span class="category-pill">${categoryLabel[ex.category]}</span><h3>${ex.title}</h3></div><span class="exercise-status" id="status-${ex.id}"></span></div>
+          <p class="prompt">${ex.prompt}</p><div class="exercise-formula">${ex.formula}</div>${ex.visual||''}
+          <div class="answer-row">${answerControl(ex)}<button class="check-button" type="button" data-check="${ex.id}">Comprobar</button></div>
+          <p class="feedback" id="feedback-${ex.id}" aria-live="polite"></p>
+          <div class="hint-zone"><button class="hint-button" type="button" data-hint="${ex.id}">Mostrar pista 1</button><div class="hint-list" id="hints-${ex.id}" aria-live="polite"></div></div>
+          <button class="solution-button" type="button" data-solution="${ex.id}" aria-expanded="false">Ver solución completa</button><div class="solution-text" id="solution-${ex.id}">${ex.solution}</div>
+        </article>`).join('');
+        for(const ex of EXERCISES){
+          const stat=ensureExerciseStat(ex.id);
+          const list=document.getElementById(`hints-${ex.id}`);
+          for(let i=0;i<Math.min(3,stat.hintsSeen||0);i++)appendHint(list,ex.hints[i],i);
+          const hintButton=document.querySelector(`[data-hint="${ex.id}"]`);
+          if(stat.hintsSeen>=3){hintButton.textContent='Ya viste las 3 pistas';hintButton.disabled=true;}
+          else if(stat.hintsSeen>0)hintButton.textContent=`Mostrar pista ${stat.hintsSeen+1}`;
+          if(stat.solved){document.getElementById(`status-${ex.id}`).textContent='Resuelto';const f=document.getElementById(`feedback-${ex.id}`);f.textContent='Respuesta correcta guardada. Puedes volver a intentarlo.';f.classList.add('ok');document.querySelector(`[data-exercise="${ex.id}"]`).classList.add('is-solved');}
+        }
+        applyFilter(activeFilter);
+      }
+      function applyFilter(filter){
+        activeFilter=filter;
+        document.querySelectorAll('[data-filter]').forEach(button=>{const on=button.dataset.filter===filter;button.classList.toggle('active',on);button.setAttribute('aria-selected',String(on));});
+        document.querySelectorAll('.exercise-card').forEach(card=>{card.hidden=filter!=='all'&&card.dataset.category!==filter;});
+      }
+      buildFilters();
+      buildExerciseCards();
+      filterTabs.addEventListener('click',event=>{const button=event.target.closest('[data-filter]');if(button)applyFilter(button.dataset.filter);});
+
+      exerciseGrid.addEventListener('click',event=>{
+        const hintButton=event.target.closest('[data-hint]');
+        if(hintButton){
+          const id=hintButton.dataset.hint;const ex=EXERCISES.find(item=>item.id===id);const stat=ensureExerciseStat(id);const index=stat.hintsSeen||0;
+          if(index<3){appendHint(document.getElementById(`hints-${id}`),ex.hints[index],index);stat.hintsSeen=index+1;state.hintsUsed+=1;if(stat.hintsSeen<3)hintButton.textContent=`Mostrar pista ${stat.hintsSeen+1}`;else{hintButton.textContent='Ya viste las 3 pistas';hintButton.disabled=true;}state.demo=false;saveState();renderResults();}
+          return;
+        }
+        const solutionButton=event.target.closest('[data-solution]');
+        if(solutionButton){
+          const id=solutionButton.dataset.solution;const panel=document.getElementById(`solution-${id}`);const opening=!panel.classList.contains('visible');panel.classList.toggle('visible',opening);solutionButton.setAttribute('aria-expanded',String(opening));solutionButton.textContent=opening?'Ocultar solución':'Ver solución completa';
+          if(opening){const stat=ensureExerciseStat(id);stat.solutionViews=(stat.solutionViews||0)+1;state.solutionReveals+=1;state.demo=false;saveState();renderResults();}
+        }
+      });
+      exerciseGrid.addEventListener('click',event=>{
+        const checkButton=event.target.closest('[data-check]');
+        if(!checkButton)return;
+        const id=checkButton.dataset.check;const ex=EXERCISES.find(item=>item.id===id);const field=document.getElementById(`answer-${id}`);const feedback=document.getElementById(`feedback-${id}`);const raw=field.value;
+        let correct=false,missing=false;
+        if(ex.type==='choice'){missing=!raw;correct=raw===ex.answer;}
+        else {const value=parseNumericAnswer(raw);missing=!String(raw||'').trim();correct=Number.isFinite(value)&&Math.abs(value-ex.answer)<(ex.tolerance||.01);}
+        feedback.classList.remove('ok','no');
+        if(missing){feedback.textContent='Elige o escribe una respuesta antes de comprobar.';feedback.classList.add('no');field.focus();return;}
+        state.totalAttempts+=1;const stat=ensureExerciseStat(id);stat.attempts+=1;
+        if(correct){state.correctAttempts+=1;stat.solved=true;if(!state.solvedIds.includes(id))state.solvedIds.push(id);feedback.textContent='¡Correcto!';feedback.classList.add('ok');document.getElementById(`status-${id}`).textContent='Resuelto';document.querySelector(`[data-exercise="${id}"]`).classList.add('is-solved');}
+        else {feedback.textContent='Todavía no. Revisa el comportamiento por los dos lados o prueba una pista.';feedback.classList.add('no');}
+        state.demo=false;saveState();renderResults();
+      });
+      exerciseGrid.addEventListener('keydown',event=>{if(event.key==='Enter'&&event.target.classList.contains('answer-input')){const card=event.target.closest('.exercise-card');card.querySelector('.check-button').click();}});
+
+      const scenarioSelect=document.getElementById('scenarioSelect');
+      const slider=document.getElementById('exploreSlider');
+      const sliderLabel=document.getElementById('sliderLabel');
+      const sliderValue=document.getElementById('sliderValue');
+      const rangeMin=document.getElementById('rangeMin');
+      const rangeMax=document.getElementById('rangeMax');
+      const directionControls=document.getElementById('directionControls');
+      const infinityNote=document.getElementById('infinityNote');
+      const quickButtonsBox=document.getElementById('quickButtons');
+      const leftButton=document.getElementById('leftButton');
+      const rightButton=document.getElementById('rightButton');
+      const livePoint=document.getElementById('livePoint');
+      const liveSide=document.getElementById('liveSide');
+      const liveUndefined=document.getElementById('liveUndefined');
+      const liveLimit=document.getElementById('liveLimit');
+      const plotHeading=document.getElementById('plotHeading');
+      const plotFormula=document.getElementById('plotFormula');
+      const scenarioDescription=document.getElementById('scenarioDescription');
+      const exploreObservation=document.getElementById('exploreObservation');
+      const plotWrap=document.getElementById('plotWrap');
+      const explorerHead=document.getElementById('explorerHead');
+      const explorerRows=document.getElementById('explorerRows');
+      const explorerCaption=document.getElementById('explorerCaption');
+      const explorerNote=document.getElementById('explorerNote');
+      const chartLegend=document.getElementById('chartLegend');
+      const canvas=document.getElementById('limitChart');
+      const fallback=document.getElementById('fallbackGraph');
+      let scenarioId='hole';let side='left';let chart=null;
+
+      function valueAt(x,id=scenarioId){if(id==='hole')return x+1;if(id==='jump')return x<1?x+2:2*x+3;return (3*x*x+1)/(x*x-2);}
+      function currentSample(){if(scenarioId==='infinity'){const x=Number(slider.value);return {x,y:valueAt(x)};}const d=Number(slider.value);const x=side==='left'?1-d:1+d;return {x,y:valueAt(x)};}
+      function linePoints(start,end,step,fn){const points=[];const count=Math.max(1,Math.ceil((end-start)/step));for(let i=0;i<=count;i++){const x=start+(end-start)*i/count;points.push({x:Number(x.toFixed(5)),y:Number(fn(x).toFixed(6))});}return points;}
+      function curveDatasets(){
+        const s=SCENARIOS[scenarioId], c={blue:'#3974c6',teal:'#128c91',gold:'#f3bd55',coral:'#eb785f',purple:'#a75cab',gray:'#9aa8b8'};
+        const line=(label,data,color,dash=[])=>({label,data,showLine:true,borderColor:color,borderWidth:2.8,borderDash:dash,pointRadius:0,pointHitRadius:0,tension:0,parsing:false});
+        const dots=(label,data,background,border=background,radius=6)=>({label,data,showLine:false,backgroundColor:background,borderColor:border,borderWidth:2,pointRadius:radius,pointHoverRadius:radius+2,parsing:false});
+        if(scenarioId==='hole'){
+          const p=currentSample(),d=Number(slider.value);return [line('Rama izquierda',linePoints(-2,.999,.04,x=>x+1),c.blue),line('Rama derecha',linePoints(1.001,4,.04,x=>x+1),c.blue),line('Referencia x=1',[{x:1,y:s.yMin},{x:1,y:s.yMax}],c.gray,[5,5]),dots('Raíz (-1,0)',[{x:-1,y:0}],c.teal,'#fff',6),dots('f(0)=1',[{x:0,y:1}],c.gold,'#fff',5),dots('Hueco (1,2)',[{x:1,y:2}],'#fff',c.coral,8),dots('Muestra izquierda',[{x:1-d,y:2-d}],side==='left'?c.blue:'#a9c0e0','#fff',side==='left'?8:5),dots('Muestra derecha',[{x:1+d,y:2+d}],side==='right'?c.purple:'#d2a9d3','#fff',side==='right'?8:5)];
+        }
+        if(scenarioId==='jump'){
+          const d=Number(slider.value);return [line('Rama izquierda',linePoints(-2,.999,.04,x=>x+2),c.blue),line('Rama derecha',linePoints(1,4,.04,x=>2*x+3),c.blue),line('Referencia x=1',[{x:1,y:s.yMin},{x:1,y:s.yMax}],c.gray,[5,5]),dots('Límite izquierdo (1,3)',[{x:1,y:3}],'#fff',c.coral,8),dots('Valor y rama derecha (1,5)',[{x:1,y:5}],c.teal,'#fff',7),dots('Muestra izquierda',[{x:1-d,y:3-d}],side==='left'?c.blue:'#a9c0e0','#fff',side==='left'?8:5),dots('Muestra derecha',[{x:1+d,y:5+2*d}],side==='right'?c.purple:'#d2a9d3','#fff',side==='right'?8:5)];
+        }
+        const x=Number(slider.value);return [line('r(x)',linePoints(s.xMin,s.xMax,.25,t=>(3*t*t+1)/(t*t-2)),c.blue),line('Asíntota horizontal y=3',[{x:s.xMin,y:3},{x:s.xMax,y:3}],c.coral,[6,5]),dots('Muestra actual',[{x,y:valueAt(x)}],c.teal,'#fff',8)];
+      }
+      function buildChart(){
+        if(typeof Chart==='undefined'){canvas.style.display='none';fallback.style.display='block';return;}
+        canvas.style.display='block';fallback.style.display='none';
+        chart=new Chart(canvas.getContext('2d'),{type:'scatter',data:{datasets:curveDatasets()},options:{responsive:true,maintainAspectRatio:false,animation:{duration:120},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`(${fmt(c.parsed.x,3)}, ${fmt(c.parsed.y,3)})`}}},scales:{x:{type:'linear',min:-2,max:4,grid:{color:'#e9eef5'},ticks:{color:'#66778d',stepSize:1},title:{display:true,text:'x',color:'#52637a',font:{weight:'bold'}}},y:{type:'linear',min:-1,max:5,grid:{color:'#e9eef5'},ticks:{color:'#66778d',stepSize:1},title:{display:true,text:'f(x)',color:'#52637a',font:{weight:'bold'}}}}}});
+      }
+      function svgPath(points,sx,sy){return points.map((p,i)=>`${i?'L':'M'} ${sx(p.x).toFixed(2)} ${sy(p.y).toFixed(2)}`).join(' ');}
+      function updateFallback(){
+        const s=SCENARIOS[scenarioId],W=700,H=380,L=58,R=25,T=22,B=45;const sx=x=>L+(x-s.xMin)/(s.xMax-s.xMin)*(W-L-R);const sy=y=>T+(s.yMax-y)/(s.yMax-s.yMin)*(H-T-B);
+        const grid=[];for(let x=s.xMin;x<=s.xMax+1e-8;x+=s.xStep){grid.push(`<line x1="${sx(x)}" y1="${T}" x2="${sx(x)}" y2="${H-B}" stroke="#e9eef5"/><text x="${sx(x)}" y="${H-17}" text-anchor="middle" fill="#66778d" font-size="11">${fmt(x,2)}</text>`);}for(let y=s.yMin;y<=s.yMax+1e-8;y+=s.yStep){grid.push(`<line x1="${L}" y1="${sy(y)}" x2="${W-R}" y2="${sy(y)}" stroke="#e9eef5"/><text x="${L-11}" y="${sy(y)+4}" text-anchor="end" fill="#66778d" font-size="11">${fmt(y,2)}</text>`);}
+        const paths=[];const circles=[];const labels=[];const line=(a,b,fn,color='#3974c6',width=3)=>paths.push(`<path d="${svgPath(linePoints(a,b,.045,fn),sx,sy)}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>`);const circle=(x,y,fill,stroke,r=7,sw=2)=>circles.push(`<circle cx="${sx(x)}" cy="${sy(y)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`);const text=(x,y,str,color='#52637a',anchor='start')=>labels.push(`<text x="${sx(x)}" y="${sy(y)}" text-anchor="${anchor}" fill="${color}" font-size="12" font-weight="700" font-family="system-ui,sans-serif">${str}</text>`);
+        if(scenarioId==='hole'){
+          line(-2,.999,x=>x+1);line(1.001,4,x=>x+1);paths.push(`<line x1="${sx(1)}" y1="${T}" x2="${sx(1)}" y2="${H-B}" stroke="#9aa8b8" stroke-width="1.5" stroke-dasharray="5 5"/>`);circle(-1,0,'#128c91','#fff',6);circle(0,1,'#f3bd55','#fff',5);circle(1,2,'#fff','#eb785f',8,3);const d=Number(slider.value);circle(1-d,2-d,side==='left'?'#3974c6':'#a9c0e0','#fff',side==='left'?8:5);circle(1+d,2+d,side==='right'?'#a75cab':'#d2a9d3','#fff',side==='right'?8:5);text(1.12,2.35,'hueco (1,2)','#b45342');text(-1.1,-.35,'(−1,0)','#17695d');
+        }else if(scenarioId==='jump'){
+          line(-2,.999,x=>x+2);line(1,4,x=>2*x+3);paths.push(`<line x1="${sx(1)}" y1="${T}" x2="${sx(1)}" y2="${H-B}" stroke="#9aa8b8" stroke-width="1.5" stroke-dasharray="5 5"/>`);circle(1,3,'#fff','#eb785f',8,3);circle(1,5,'#128c91','#fff',7);const d=Number(slider.value);circle(1-d,3-d,side==='left'?'#3974c6':'#a9c0e0','#fff',side==='left'?8:5);circle(1+d,5+2*d,side==='right'?'#a75cab':'#d2a9d3','#fff',side==='right'?8:5);text(1.12,3.4,'límite izq. = 3','#b45342');text(1.12,5.4,'h(1) = 5','#17695d');
+        }else{
+          line(s.xMin,s.xMax,x=>(3*x*x+1)/(x*x-2));paths.push(`<line x1="${sx(s.xMin)}" y1="${sy(3)}" x2="${sx(s.xMax)}" y2="${sy(3)}" stroke="#eb785f" stroke-width="2" stroke-dasharray="7 5"/>`);const x=Number(slider.value);circle(x,valueAt(x),'#128c91','#fff',8);text(28,3.1,'asíntota y = 3','#b45342');
+        }
+        const xAxis=0>=s.xMin&&0<=s.xMax?`<line x1="${L}" y1="${sy(0)}" x2="${W-R}" y2="${sy(0)}" stroke="#8795a7" stroke-width="1.4"/>`:'';const yAxis=0>=s.yMin&&0<=s.yMax?`<line x1="${sx(0)}" y1="${T}" x2="${sx(0)}" y2="${H-B}" stroke="#8795a7" stroke-width="1.4"/>`:'';
+        fallback.innerHTML=`<rect width="${W}" height="${H}" fill="#fbfdff"/>${grid.join('')}${xAxis}${yAxis}${paths.join('')}${circles.join('')}${labels.join('')}<text x="${W-R-6}" y="${H-17}" text-anchor="end" fill="#52637a" font-size="11" font-weight="700">x</text><text x="${L+5}" y="${T+13}" fill="#52637a" font-size="11" font-weight="700">y</text>`;
+      }
+      function renderLegend(){
+        const items=scenarioId==='hole'?[['line','Curva x+1'],['root','Raíz (−1,0)'],['zero','f(0)=1'],['hole','Hueco abierto (1,2)'],['line','Muestras por lado']]:scenarioId==='jump'?[['line','Ramas por tramos'],['hole','Límite izquierdo (1,3)'],['root','Valor h(1)=5'],['line','Muestras por lado']]:[['line','r(x)'],['dash','Asíntota horizontal y=3'],['root','Muestra actual']];
+        chartLegend.innerHTML=items.map(([kind,label])=>`<span class="legend-item"><i class="legend-mark ${kind==='line'?'':kind}"></i>${label}</span>`).join('');
+      }
+      function updateExplorerTable(){
+        if(scenarioId==='infinity'){
+          explorerCaption.textContent='Aproximación cuando x crece';explorerHead.innerHTML='<tr><th scope="col">x</th><th scope="col">r(x)</th></tr>';
+          const base=Number(slider.value);const xs=[base,base*2,base*4,base*8];explorerRows.innerHTML=xs.map(x=>`<tr><td>${fmt(x,3)}</td><td>${fmt(valueAt(x),6)}</td></tr>`).join('');explorerNote.textContent='Al aumentar x, r(x) se acerca a 3. La recta y = 3 es la asíntota horizontal.';return;
+        }
+        explorerCaption.textContent='Tabla dinámica de aproximación · cambia δ';explorerHead.innerHTML='<tr><th scope="col">Distancia δ</th><th scope="col" class="left-col">x por izquierda</th><th scope="col" class="left-col">f(x) por izquierda</th><th scope="col" class="right-col">x por derecha</th><th scope="col" class="right-col">f(x) por derecha</th></tr>';
+        const d=Number(slider.value),ds=[d,d/2,d/10,d/100];explorerRows.innerHTML=ds.map(v=>{const lx=1-v,rx=1+v,ly=valueAt(lx),ry=valueAt(rx);return `<tr><td>${fmt(v,6)}</td><td class="left-col">${fmt(lx,6)}</td><td class="left-col">${fmt(ly,6)}</td><td class="right-col">${fmt(rx,6)}</td><td class="right-col">${fmt(ry,6)}</td></tr>`;}).join('');explorerNote.textContent=scenarioId==='hole'?'En este escenario f(x)=x+1 para x≠1; ambos lados se acercan a 2.':'En este escenario, los valores laterales se acercan a 3 y 5; como no coinciden, no hay límite bilateral.';
+      }
+      function updateExplorer(){
+        const s=SCENARIOS[scenarioId];plotHeading.textContent=s.title;plotFormula.innerHTML=s.formula;scenarioDescription.textContent=s.description;plotWrap.setAttribute('aria-label',scenarioId==='hole'?'Gráfico de y igual a x más uno con hueco abierto en uno, dos.':scenarioId==='jump'?'Gráfico de una función por tramos con límite izquierdo tres y derecho cinco en x igual a uno.':'Gráfico de una función racional que se aproxima a la asíntota horizontal y igual a tres cuando x crece.');
+        const x=currentSample().x,y=currentSample().y;sliderValue.textContent=fmt(Number(slider.value),scenarioId==='infinity'?0:3);livePoint.textContent=`x = ${fmt(x,6)} · ${scenarioId==='hole'?'f':scenarioId==='jump'?'h':'r'}(x) = ${fmt(y,6)}`;
+        const isHole=scenarioId==='hole';liveUndefined.hidden=!isHole;liveLimit.hidden=!isHole;
+        if(isHole){liveSide.textContent=side==='left'?'Por la izquierda: x = 1 − δ.':'Por la derecha: x = 1 + δ.';liveUndefined.textContent='f(1) no está definido.';liveLimit.textContent=side==='left'?'Por la izquierda, el límite se aproxima a 2.':'Por la derecha, el límite se aproxima a 2.';}
+        else if(scenarioId==='jump')liveSide.textContent=side==='left'?'Izquierda: h(x) se acerca a 3.':'Derecha: h(x) se acerca a 5.';
+        else liveSide.textContent='Dirección: x aumenta hacia +∞; límite esperado: 3.';
+        leftButton.classList.toggle('active',side==='left');rightButton.classList.toggle('active',side==='right');leftButton.setAttribute('aria-pressed',String(side==='left'));rightButton.setAttribute('aria-pressed',String(side==='right'));
+        document.querySelectorAll('[data-quick-value]').forEach(btn=>{const val=Number(btn.dataset.quickValue);const active=scenarioId==='infinity'?Math.abs(x-val)<1e-7:Math.abs(x-val)<1e-7;btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active));});
+        if(scenarioId==='hole')exploreObservation.innerHTML='<strong>Observa:</strong> el hueco no pertenece a la función, aunque la curva se acerca a él.';
+        else if(scenarioId==='jump')exploreObservation.innerHTML='<strong>Observa:</strong> los límites laterales son 3 y 5; al ser distintos, el límite bilateral no existe.';
+        else exploreObservation.innerHTML='<strong>Observa:</strong> al crecer x, r(x) se acerca a 3; la asíntota horizontal es y = 3.';
+        updateExplorerTable();renderLegend();if(chart){chart.data.datasets=curveDatasets();chart.options.scales.x.min=s.xMin;chart.options.scales.x.max=s.xMax;chart.options.scales.x.ticks.stepSize=s.xStep;chart.options.scales.y.min=s.yMin;chart.options.scales.y.max=s.yMax;chart.options.scales.y.ticks.stepSize=s.yStep;chart.update('none');}else updateFallback();
+      }
+      function renderQuickButtons(){
+        const s=SCENARIOS[scenarioId];quickButtonsBox.innerHTML=s.quick.map(value=>`<button class="quick-button" type="button" data-quick-value="${value}" aria-pressed="false">x = ${value}</button>`).join('');
+        quickButtonsBox.querySelectorAll('[data-quick-value]').forEach(button=>button.addEventListener('click',()=>{const x=Number(button.dataset.quickValue);if(scenarioId==='infinity')slider.value=String(x);else{side=x<1?'left':'right';slider.value=Math.abs(x-1).toFixed(3);}updateExplorer();}));
+      }
+      function applyScenario(id){
+        scenarioId=id;const s=SCENARIOS[id];side='left';sliderLabel.textContent=s.slider.label;slider.min=String(s.slider.min);slider.max=String(s.slider.max);slider.step=String(s.slider.step);slider.value=String(s.slider.value);rangeMin.textContent=s.slider.left;rangeMax.textContent=s.slider.right;directionControls.hidden=s.mode==='infinity';infinityNote.hidden=s.mode!=='infinity';renderQuickButtons();updateExplorer();
+      }
+      scenarioSelect.addEventListener('change',()=>applyScenario(scenarioSelect.value));
+      slider.addEventListener('input',updateExplorer);
+      leftButton.addEventListener('click',()=>{side='left';updateExplorer();});
+      rightButton.addEventListener('click',()=>{side='right';updateExplorer();});
+      buildChart();renderQuickButtons();applyScenario('hole');
+
+      document.getElementById('resultsJump').addEventListener('click',()=>document.getElementById('resultsSection').scrollIntoView({behavior:'smooth',block:'start'}));
+      document.getElementById('demoButton').addEventListener('click',()=>{
+        state={totalAttempts:10,correctAttempts:8,solvedIds:['fact_t','fact_c','rat_sqrt','lat_jump','inf_rational','graph_hole'],hintsUsed:7,solutionReveals:2,elapsedMs:8*60*1000+34*1000,demo:true,perExercise:{}};sessionStart=Date.now();for(const id of state.solvedIds)state.perExercise[id]={attempts:1,solved:true,hintsSeen:id==='rat_sqrt'?2:1,solutionViews:0};saveState();buildExerciseCards();renderResults();
+      });
+      document.getElementById('resetButton').addEventListener('click',()=>{
+        state=makeDefaultState();sessionStart=Date.now();try{localStorage.removeItem(STORAGE_KEY);}catch(e){storageWorks=false;}buildExerciseCards();renderResults();saveState();
+      });
+      renderResults();
+      setInterval(()=>{timeValue.textContent=formatClock(elapsedNow());},1000);
+      setInterval(saveState,10000);
+      window.addEventListener('beforeunload',saveState);
+    })();
+  </script>
+</body>
+</html>
